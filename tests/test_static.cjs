@@ -1,0 +1,52 @@
+// Test core logic of the actual static page without requiring a browser.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const crypto = require('node:crypto');
+const source = fs.readFileSync(__dirname+'/../docs/index.html','utf8');
+const src = source.split('<script>')[1].split('</script>')[0].split('populateZones();$(\'start\')')[0];
+const context={console,Intl,Date,Math,TextEncoder,URL,crypto};
+vm.createContext(context);
+vm.runInContext(src+String.raw`
+const survey={title:'Test, café; study',message:'Please respond.',url:'https://www.google.com/',duration:30,alerts:'0,-5,10',mode:'random',seed:'42',firstDay:1,lastDay:'',windows:[['09:00','11:00'],['13:00','15:00'],['18:00','20:00']]};
+const second={...survey,title:'Second survey',url:'https://example.org/',mode:'fixed',alerts:'0',firstDay:2,lastDay:3,windows:[['20:30']]};
+const c={project:'Test project',dateMode:'range',start:'2027-03-27',end:'2027-03-29',tz:'Europe/London',surveys:[survey,second]};
+const r=generateProject(c);
+const f=generateProject({...c,tz:'floating'});
+const a=generateProject({...c,dateMode:'activation',days:2,tz:'UTC',surveys:[survey]},new Date('2027-01-02T12:00:00Z'));
+globalThis.out={r,f,a,ics:ics(r.c,r.e),floating:ics(f.c,f.e),repro:JSON.stringify(r)===JSON.stringify(generateProject(c)),dst:[utcFor('2027-03-27',540,'Europe/London').toISOString(),utcFor('2027-03-28',540,'Europe/London').toISOString(),utcFor('2027-03-28',540,'Europe/Luxembourg').toISOString()]};
+`,context);
+const o=context.out;
+assert.equal(o.r.e.length,11);
+assert(o.repro);
+assert.equal(o.r.range.days,3);
+assert.equal(o.a.range.start,'2027-01-02');
+assert.equal(o.a.e.length,6);
+assert.equal(o.dst[0],'2027-03-27T09:00:00.000Z');
+assert.equal(o.dst[1],'2027-03-28T08:00:00.000Z');
+assert.equal(o.dst[2],'2027-03-28T07:00:00.000Z');
+assert.equal(o.ics.match(/BEGIN:VEVENT/g).length,11);
+assert.equal(o.ics.match(/BEGIN:VALARM/g).length,29);
+assert(o.ics.includes('TRIGGER:-PT5M'));
+assert(o.ics.includes('TRIGGER:PT10M'));
+assert(o.ics.includes('URL:https://www.google.com/'));
+assert(o.ics.includes('URL:https://example.org/'));
+assert(o.ics.includes('Test\\, café\\; study'));
+assert(o.ics.split('\r\n').every(l=>Buffer.byteLength(l)<=75));
+assert(o.floating.split('\r\n').filter(l=>l.startsWith('DTSTART:')).every(l=>!l.endsWith('Z')));
+assert(o.ics.split('\r\n').filter(l=>l.startsWith('DTSTART:')).every(l=>l.endsWith('Z')));
+assert.equal(o.r.e.filter(e=>e.survey.title==='Second survey').length,2);
+assert(o.r.e.filter(e=>e.survey.title==='Second survey').every(e=>e.time==='20:30'));
+console.log('Passed: fixed and reproducible semi-random schedules, multi-survey URLs/alarms and day ranges, activation/range dates, DST, floating and UTC timestamps, line folding and escaping.');
+// A blank researcher-controlled alert setting yields no explicit VALARM.
+vm.runInContext(String.raw`
+const noAlert=generateProject({...c,surveys:[{...survey,alerts:''}]});
+globalThis.noAlertICS=ics(noAlert.c,noAlert.e);
+const optional=generateProject({...c,surveys:[{...survey,alerts:'10'}]});
+globalThis.optionalICS=ics(optional.c,optional.e);
+`,context);
+assert.equal(context.noAlertICS.match(/BEGIN:VALARM/g),null);
+assert.equal(context.noAlertICS.match(/BEGIN:VEVENT/g).length,9);
+assert.equal(context.optionalICS.match(/BEGIN:VALARM/g).length,9);
+assert(!context.optionalICS.includes('TRIGGER:PT0M'));
+console.log('Passed: optional alerts (blank = no explicit alarms; follow-up only = no automatic primary alarm).');
