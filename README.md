@@ -2,103 +2,107 @@
 
 <img src="docs/essr_hex.webp" alt="essr hexagonal logo" width="125" align="right">
 
-**Experience sampling scheduler.**
+**Experience sampling scheduler**
 
-**Created by Emanuele Fino (Queen's University Belfast), with AI-assisted implementation.**
-An open-source teaching and research starter project for ecological momentary assessment (EMA/ESM). Generate a single iCalendar (.ics) file with one or more surveys, fixed or semi-random schedules, optional day ranges, survey URLs and alerts. The calendar, not this tool, delivers notifications.
+An open-source, survey-platform-independent calendar scheduling tool for ecological momentary assessment (EMA), experience sampling methods (ESM) and intensive longitudinal research.
 
-## Use the browser version
+Created by **Emanuele Fino (Queen's University Belfast)**, with AI-assisted implementation.
 
-essr is survey-platform independent: use your own questionnaire or form application (e.g., Qualtrics, REDCap, Microsoft Forms or Google Forms). essr only generates calendar schedules and does not collect or store participant responses.
+## [Launch essr](https://emafin.github.io/essr/)
 
-1. Choose a project duration from activation (today or tomorrow), start date + duration, or start and inclusive end dates.
-2. Choose time-zone behaviour. The default is floating local clock time, intended to follow a participant's calendar. A fixed named zone is converted to UTC for each date, including daylight-saving transitions.
-3. Create each survey with its own title, URL, fixed times or random windows, alert offsets and event duration. Optionally restrict it to first and last project days. Surveys may overlap; check the preview.
-4. Generate the combined preview and export a calendar and/or CSV. No participant IDs are collected.
-5. Share the calendar file, or, if the site is hosted, create an activation link for participants who need relative dates. They open a dedicated participant activation page and click **Activate & download .ics**. The researcher’s alert configuration is used without participant editing in that page. Random schedules are drawn at generation. A fixed random seed reproduces the same schedule under the same implementation and configuration; omit it or vary it for different schedules.
+The current browser version (0.3.0) runs directly in a web browser. No R installation, researcher account, participant ID or dedicated survey app is required. Use your own survey platform (e.g. Qualtrics, REDCap, Microsoft Forms or Google Forms).
 
-An ICS file contains actual dates, so simply importing a file cannot shift its dates relative to activation. The activation link stores project settings in the URL fragment and generates the file locally on the participant's device. It contains the survey URLs and is readable by anyone with the link; do not include any identifier, confidential URL or sensitive information. If you start today, earlier prompts may already be in the past; choose tomorrow for a full first day.
+essr generates schedules as iCalendar (.ics) files; participants' existing calendar apps deliver notifications. It does not collect survey responses, track participants or monitor notification delivery.
 
-## Publish on GitHub Pages (recommended for students)
+## How to use
 
-- **Static site:** `docs/index.html` is self-contained. Schedule generation runs on the device and does not need a server or account.
-- **R Shiny:** `app.R` and `R/scheduler.R` are an independent R implementation that can run locally or on a Shiny server. GitHub Pages does not run server-side R. The shareable activation-link workflow is in the static version only.
+1. Enter a project name and the number of distinct surveys (one by default). Each survey has its own configuration.
+2. For each survey, enter its title, optional survey URL and event message. Select all days or specific weekdays, the number of assessment days, and a start date. The end date is calculated automatically.
+3. Select time-zone behaviour and either fixed assessment times or semi-random windows. Set event duration and optional notification timings. An optional random seed allows semi-random schedules to be reproduced with the same settings and implementation.
+4. Generate a combined preview, check the dates and times, and download the combined .ics file. A CSV schedule is also available for your records.
+5. **Test the schedule and email the .ics file as an attachment to participants.** The recommended iPhone/iPad workflow requires opening the attachment directly in Apple's Mail app.
 
-1. Create a GitHub repository, e.g. `essr`.
-2. Upload the contents of this project folder, including `docs/`, `app.R`, `R/`, `www/`, and the licence/citation files.
-3. In repository Settings → Pages → Build and deployment, choose Deploy from a branch, your main branch and `/docs`; save.
-4. Share the resulting Pages URL. Do not upload participant calendar exports or sensitive survey links to the repository.
+### Assessment days and dates
 
-## Run the R version
+Only selected assessment days count towards the number of days. For example, selecting 14 assessment days, Mondays and Tuesdays, starting on Monday 4 January 2027, produces 14 assessment days ending on Tuesday 16 February 2027. If the selected start date falls on an excluded weekday, assessments begin on the next eligible day.
 
-Open the project folder in RStudio, then execute:
+Dates are fixed when the calendar file is generated. Importing it later does not move the start date or initiate a countdown. Generate a suitable schedule for each participant or cohort before sharing it.
+
+### Sampling methods and time zones
+
+- Fixed times: assessments occur at the same specified times on every selected day.
+- Semi-random windows: one assessment time is sampled within each non-overlapping window on each selected day. Times are fixed in the exported file. Different surveys may overlap, so check the preview.
+- Participant's local calendar time (default): floating times are intended to follow the calendar's local clock. Some calendar clients assign a time zone on import.
+- Fixed time zone: select UTC, the researcher's browser time zone or a supported named IANA time zone. These schedules represent absolute times, with daylight-saving adjustments where applicable.
+
+The browser supports up to 20 distinct surveys, 365 assessment days per survey and 24 daily assessments per survey. Calendar apps may impose their own restrictions.
+
+### Notifications and reminders
+
+Researchers configure optional notification timings separately for each survey. The default is **0, 10, 20** minutes: a notification at the assessment time and two reminders 10 and 20 minutes later. Use 0 for a notification at the assessment time, negative values for earlier alerts, and positive values for later reminders. Leave the field blank for no explicit alarms. The calendar may still apply its own default reminders.
+
+essr imposes no separate limit on the number of distinct alerts per event, but calendar providers may limit alerts (for example, to five or fewer), alter them or ignore imported alarms. Keep reminders within the intended response window.
+
+Completing a questionnaire does **not** automatically cancel subsequent reminders. Participants should ignore or dismiss reminders for assessments they have already completed. Dismissing a notification may not cancel later scheduled alerts. essr cannot verify completion, enforce response windows or guarantee notification delivery.
+
+## Participant instructions
+
+[Open the illustrated participant guide](https://emafin.github.io/essr/#participant-guide) for iPhone/iPad and Android, including Samsung notification settings.
+
+- **iPhone/iPad:** install Apple Mail and Calendar, configure a synchronised calendar account, and select a writable default calendar. Open the researcher's email in Apple Mail, select the .ics attachment, tap **Add All**, and verify the imported events. If the attachment does not open or only Siri suggestions appear, fully close both Mail and Calendar using the app switcher, reopen both, and retry.
+- **Android:** open the researcher's emailed attachment and import it in a supported calendar app. If direct import is not supported, import the file into a dedicated calendar using Google Calendar on a computer, then synchronise it to the phone.
+
+Enable calendar notifications and check lock-screen settings, sounds, Focus or Do Not Disturb, and time-zone behaviour. Import each schedule only once. Use a dedicated study calendar where possible to make removal easier.
+
+**Before recruitment:** use the built-in test alert (approximately three minutes ahead) and a representative multi-event schedule. Check email import, event dates and times, survey links, notification delivery and follow-up reminders on every supported device and calendar provider. Importing events and delivering their alarms are separate behaviours and both require testing.
+
+## Privacy and research use
+
+The browser version generates files locally; essr has no participant database or response collection service. Survey platforms, email providers, calendar synchronisation services and website hosting may process data under their own policies. Optional external screenshots and help links contact their respective websites.
+
+Use neutral event messages and avoid confidential information or identifiers in calendar files and survey links. Participants may see future prompts. Never publish participant-specific schedules or sensitive survey links in a public repository.
+
+essr is a scheduling resource, not a complete EMA data-collection system. Researchers are responsible for protocol design, informed consent, data protection, response windows, compliance monitoring and validation of the generated schedules.
+
+## Repository structure and hosting
+
+| Path | Purpose |
+| --- | --- |
+| `docs/index.html` | Current, self-contained browser application and illustrated guide. |
+| `docs/essr_hex.webp` | Project logo. |
+| `app.R`, `R/scheduler.R` | Earlier, separate R/Shiny implementation. |
+| `www/` | Resources for the R/Shiny implementation. |
+| `tests/` | Tests for the browser scheduling logic and the separate R implementation. |
+| `CITATION.cff`, `LICENSE`, `NOTICE.md` | Citation and licensing information. |
+
+The live application is hosted on GitHub Pages from the `main` branch and `/docs` folder. To host your own copy, fork the repository and select **Settings → Pages → Deploy from a branch → main → /docs**. No Shiny server is needed for the browser version.
+
+### Earlier R/Shiny implementation
+
+The R/Shiny implementation is retained for teaching, development and reference. It is **not feature-equivalent to the current browser version**: scheduling, date rules and notification defaults may differ. Use the browser version for the current researcher and participant workflow. GitHub Pages does not execute server-side R.
+
+To run the earlier implementation locally, open the repository in RStudio:
 
 ```r
 # 1. Install dependencies once.
 install.packages(c("shiny", "dplyr", "tibble"))
 
-# 2. Start the app from the repository root.
+# 2. Start the earlier Shiny app from the repository root.
 shiny::runApp(".")
 ```
 
-The core functions can also be used in R directly:
+### Tests
 
-```r
-# 1. Load the functions.
-source("R/scheduler.R")
-
-# 2. Specify two different survey schedules.
-morning <- tibble::tibble(from = "09:00", to = "11:00")
-evening <- tibble::tibble(from = "18:00", to = "18:00")
-
-# 3. Generate independent schedules using floating phone-local times.
-a <- generate_schedule("2027-01-11", 14, morning, tz = "floating", seed = 42)
-b <- generate_schedule("2027-01-11", 14, evening, tz = "floating")
-
-# 4. Attach survey-specific links and reminder settings.
-a <- a |> dplyr::mutate(title = "Morning survey", url = "https://example.org/morning",
-                         message = "Please respond", duration = 30,
-                         alerts = rep(list(0), dplyr::n()))
-b <- b |> dplyr::mutate(title = "Evening survey", url = "https://example.org/evening",
-                         message = "Please respond", duration = 30,
-                         alerts = rep(list(c(0, 10)), dplyr::n()))
-
-# 5. Merge and export one calendar.
-schedule <- dplyr::bind_rows(a, b) |> dplyr::arrange(at)
-write_ics(schedule, "EMA_schedule.ics", project = "My study")
-```
-
-The browser and R versions use different random-number algorithms. A numeric seed does not produce identical schedules across implementations.
-
-## Calendar time zones
-
-- **Floating (default):** the ICS DTSTART/DTEND omit Z and TZID according to RFC 5545. A conforming calendar treats them as wall-clock times. Some imports may resolve them to a calendar's zone, so travel behaviour and alerts need testing. CSV UTC fields are blank.
-- **Fixed:** select a named IANA zone, UTC, or the browser device zone. Daily local times are converted to UTC; the participant sees their own local display of these absolute times.
-- Avoid ambiguous overnight clock-transition times and windows spanning midnight. If the phone changes zone during a study, confirm the calendar's behaviour. The browser lists supported IANA time zones using the browser and a bundled identifier list; R lists OlsonNames().
-
-## Notifications and completed surveys
-
-Calendar alarms cannot detect a submitted questionnaire. **By default the tool sets one alert at assessment start.** Researchers can leave the alert offsets blank to export no explicit alarms, or set up to five offsets for each survey. Calendar clients may still apply their own default alerts. If a later alert is added, participants may dismiss it, or remove the individual event from an editable calendar once the survey is complete. They should not delete the whole schedule. Automatic conditional follow-ups would require an external system linked to survey completion, e.g. a survey webhook and an authorised notification service. No such integration is included.
-
-Alert offsets are relative to the event start: 0 at start, negative before, positive after. Some calendar clients may override or ignore alarm settings. The tool cannot guarantee delivery, monitor compliance, or enforce survey response windows. Use a neutral message and pseudonymised survey links; calendar sync and lock-screen notifications may disclose event content. Calendar events may reveal future prompts.
-
-## Participant onboarding
-
-Both versions include iPhone and Android instructions, original illustrative diagrams for notification settings, optional actual external screenshots and links to official guides. The browser page includes a test alert approximately three minutes ahead. The Shiny app generates a test from server time. Always verify import, alert timing, correct URLs, sound, lock-screen display, Focus / Do Not Disturb and removal of individual events on each supported device.
-
-## Tests
-
-- `node tests/test_static.cjs` validates the actual browser core functions: fixed and random, reproducibility, multiple surveys/URLs/alarms, per-survey day ranges, activation and explicit dates, DST and floating/UTC timestamps, line folding and escaping.
-- `Rscript tests/test_scheduler.R` tests the R implementation (requires R and dependencies).
-
-The repository is a teaching prototype and has not yet been validated on physical phones.
+Run `node tests/test_static.cjs` to check the current browser scheduling logic and iCalendar output, and `Rscript tests/test_scheduler.R` to check the separate R implementation. Automated tests do not establish device-level notification compatibility.
 
 ## Citation and licence
 
-Fino, E. (2026). *essr* (Version 0.2.3) [Computer software].
+Fino, E. (2026). *essr* (Version 0.3.0) [Computer software]. https://github.com/emafin/essr
 
-Code: MIT licence (retain copyright/licence notice). Original documentation and badge: CC BY 4.0 (credit Emanuele Fino, link to the licence, indicate changes). External screenshots remain the rights of their owners. See LICENSE, NOTICE.md and CITATION.cff.
+If you use essr in research or teaching, please cite the software and acknowledge its creator.
+
+Source code: [MIT licence](LICENSE). Original documentation and badge: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). External screenshots and linked third-party material remain subject to their respective owners' rights. See [NOTICE.md](NOTICE.md) and [CITATION.cff](CITATION.cff).
 
 ## Generative AI disclosure
 
-ChatGPT (OpenAI GPT models) assisted the development of the source code, interface and documentation. The software may contain errors and is provided as is; researchers are responsible for validating the software, calendar files and notification delivery before use. The scheduler does not call GPT or send survey responses to OpenAI during normal operation. OpenAI does not endorse this project.
+ChatGPT (OpenAI GPT models) assisted with the development of the source code, interface and documentation. The software may contain errors and is provided as is. Researchers are responsible for validating the software, calendar files and notification delivery before use. The scheduler does not call GPT or send survey responses to OpenAI during normal operation. This independent resource is not endorsed by OpenAI, Apple, Google, Samsung, the R Foundation or Queen's University Belfast.

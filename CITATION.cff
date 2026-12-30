@@ -1,11 +1,20 @@
 cff-version: 1.2.0
-message: "If you use this software in academic work, please cite it as below."
+message: "If you use this software in research or teaching, please cite it as below."
 title: "essr"
 type: software
 authors:
   - family-names: Fino
     given-names: Emanuele
     affiliation: "Queen's University Belfast"
-version: 0.2.3
+version: "0.3.0"
 date-released: 2026-12-30
 license: MIT
+repository-code: "https://github.com/emafin/essr"
+url: "https://emafin.github.io/essr/"
+abstract: "An open-source, survey-platform-independent browser tool for generating iCalendar schedules and optional calendar reminders for experience sampling and ecological momentary assessment research."
+keywords:
+  - experience sampling
+  - ecological momentary assessment
+  - intensive longitudinal research
+  - calendar scheduling
+  - iCalendar
